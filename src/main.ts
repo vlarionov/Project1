@@ -4,9 +4,26 @@
 
 // need to import things from leafletJS
 import L from "leaflet";
-import { map, latLng, tileLayer, MapOptions } from "leaflet";
+//import { map, latLng, tileLayer, MapOptions } from "leaflet";
 
 import "leaflet/dist/leaflet.css";
+
+// --------------------------------
+// potential fix for marker not rendering
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+    import markerIcon from 'leaflet/dist/images/marker-icon.png';
+    import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
+    // This is crucial to prevent Leaflet from trying to load images from default paths
+    delete (L.Icon.Default.prototype as any)._getIconUrl;
+
+    L.Icon.Default.mergeOptions({
+      iconRetinaUrl: markerIcon2x,
+      iconUrl: markerIcon,
+      shadowUrl: markerShadow,
+    });
+
+// --------------------------------
 
 //
 let apiCallPrefix =
@@ -79,9 +96,14 @@ console.log(testOutput);
 // parse data
 let data: IpGeoData;
 
+let mapLatitude: number = 0;
+let mapLongitude: number  = 0;
+
 try {
   data = JSON.parse(testOutput); // Type assertion
   console.log(data); // Accessing properties with type safety
+  mapLatitude = data.location.lat;
+  mapLongitude = data.location.lng;
 } catch (error) {
   console.error("Error parsing JSON:", error);
 }
@@ -89,10 +111,10 @@ try {
 // obtain values from data
 // this says data is used before being assigned, but it works...
 // let sleeping dogs lie
-console.log("latitude: " + data.location.lat);
-console.log("longitude: " + data.location.lng);
-var mapLatitude = data.location.lat;
-var mapLongitude = data.location.lng;
+// console.log("latitude: " + data.location.lat);
+// console.log("longitude: " + data.location.lng);
+// var mapLatitude = data.location.lat;
+// var mapLongitude = data.location.lng;
 
 // call the map API to display location
 // step 1
@@ -112,13 +134,13 @@ var marker = L.marker([mapLatitude, mapLongitude]).addTo(slavmap);
 
 // set default values to information display
 // obtain the relevant elements for rendering outputs
-const ipAddressValue = document.getElementById("ipAddressValue");
-const locationValue = document.getElementById("locationValue");
-const timezoneValue = document.getElementById("timezoneValue");
-const ispValue = document.getElementById("ispValue");
+const ipAddressValue = document.getElementById("ipAddressValue")!;
+const locationValue = document.getElementById("locationValue")!;
+const timezoneValue = document.getElementById("timezoneValue")!;
+const ispValue = document.getElementById("ispValue")!;
 
-const searchQueryInput = document.getElementById("ipInputField");
-const searchQueryButton = document.getElementById("searchIP");
+const searchQueryInput = document.getElementById("ipInputField")! as HTMLInputElement;
+const searchQueryButton = document.getElementById("searchIP")!;
 
 // set default values
 // ipAddressValue.innerHTML = data.ip;
@@ -133,7 +155,7 @@ const searchQueryButton = document.getElementById("searchIP");
 // displayResults(data);
 
 // event handler for IP search
-searchIP.addEventListener("click", function () {
+searchQueryButton.addEventListener("click", function () {
   console.log("you clicked the button");
 
   // reset apiCallValue
